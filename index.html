@@ -1,287 +1,238 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="author" content="Arkadiusz Liber">
-    <title>Wavelets: From Formula to Code — Arkadiusz Liber</title>
-    <style>
-        :root {
-            --bg-color: #0b0f19;
-            --card-bg: #131b2e;
-            --text-main: #f1f5f9;
-            --text-muted: #94a3b8;
-            --accent: #38bdf8;
-            --accent-hover: #0284c7;
-            --border: #1e293b;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            line-height: 1.6;
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-        }
-
-        header {
-            background: radial-gradient(circle at top right, #172554, var(--bg-color) 60%);
-            padding: 5rem 1.5rem 4rem;
-            text-align: center;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-        }
-
-        .badge {
-            display: inline-block;
-            background: rgba(56, 189, 248, 0.1);
-            color: var(--accent);
-            border: 1px solid rgba(56, 189, 248, 0.3);
-            padding: 0.35rem 0.9rem;
-            border-radius: 999px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-            margin-bottom: 1.5rem;
-        }
-
-        h1 {
-            font-size: 3.5rem;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            margin-bottom: 0.5rem;
-            background: linear-gradient(to right, #ffffff, #38bdf8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .subtitle {
-            font-size: 1.75rem;
-            font-weight: 400;
-            color: var(--text-main);
-            margin-bottom: 0.5rem;
-        }
-
-        .author {
-            font-size: 1.15rem;
-            font-weight: 500;
-            color: var(--accent);
-            margin-bottom: 1rem;
-            letter-spacing: 0.02em;
-        }
-
-        .tagline {
-            font-size: 1.1rem;
-            color: var(--text-muted);
-            max-width: 600px;
-            margin: 0 auto 2rem;
-        }
-
-        .wave-graphic {
-            width: 100%;
-            max-width: 540px;
-            height: 110px;
-            margin: 0 auto 2.5rem;
-            display: block;
-            overflow: visible;
-        }
-
-        .cta-group {
-            display: flex;
-            gap: 1rem;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.85rem 1.75rem;
-            border-radius: 8px;
-            font-weight: 600;
-            text-decoration: none;
-            transition: all 0.2s ease;
-            font-size: 1rem;
-        }
-
-        .btn-primary {
-            background-color: var(--accent);
-            color: #0b0f19;
-        }
-
-        .btn-primary:hover {
-            background-color: var(--accent-hover);
-            color: #ffffff;
-            transform: translateY(-2px);
-        }
-
-        .btn-secondary {
-            background-color: var(--card-bg);
-            color: var(--text-main);
-            border: 1px solid var(--border);
-        }
-
-        .btn-secondary:hover {
-            border-color: var(--accent);
-        }
-
-        main {
-            padding: 4rem 1.5rem;
-            flex: 1;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 4rem;
-        }
-
-        .card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 1.75rem;
-        }
-
-        .card h3 {
-            color: var(--accent);
-            margin-bottom: 0.75rem;
-            font-size: 1.2rem;
-        }
-
-        .card p {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-        }
-
-        .code-section {
-            background-color: #070a11;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            overflow: hidden;
-        }
-
-        .code-header {
-            background-color: var(--card-bg);
-            padding: 0.75rem 1.25rem;
-            border-bottom: 1px solid var(--border);
-            font-family: monospace;
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            display: flex;
-            justify-content: space-between;
-        }
-
-        pre {
-            padding: 1.5rem;
-            overflow-x: auto;
-            font-family: "Fira Code", Consolas, Monaco, monospace;
-            font-size: 0.9rem;
-            color: #e2e8f0;
-        }
-
-        .kw { color: #c084fc; }
-        .fn { color: #38bdf8; }
-        .str { color: #4ade80; }
-        .cm { color: #64748b; }
-
-        footer {
-            text-align: center;
-            padding: 2rem 1.5rem;
-            border-top: 1px solid var(--border);
-            color: var(--text-muted);
-            font-size: 0.9rem;
-        }
-
-        @media (max-width: 600px) {
-            h1 { font-size: 2.5rem; }
-            .subtitle { font-size: 1.35rem; }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wavelets: From Formula to Code — Jupyter notebooks</title>
+<meta name="description" content="Free Jupyter notebooks for the book Wavelets: From Formula to Code by Arkadiusz Liber: every program from the book and the exercises with solutions, one notebook per chapter. Run them in Google Colab or locally.">
+<meta name="author" content="Arkadiusz Liber">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0d10">
+<link rel="canonical" href="https://writingin.github.io/wavelets-from-formula-to-code-notebooks/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WritingIn">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Wavelets: From Formula to Code — Jupyter notebooks">
+<meta property="og:description" content="Free Jupyter notebooks for the book Wavelets: From Formula to Code by Arkadiusz Liber: every program from the book and the exercises with solutions, one notebook per chapter. Run them in Google Colab or locally.">
+<meta property="og:url" content="https://writingin.github.io/wavelets-from-formula-to-code-notebooks/">
+<meta property="og:image" content="https://writingin.github.io/wavelets-from-formula-to-code-notebooks/assets/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cover of the book Wavelets: From Formula to Code">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem('wi-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}})();</script>
+<style>
+:root{color-scheme:dark;--bg:#0b0d10;--s1:#101318;--s2:#161a21;--s3:#1e232c;--border:#252b35;--border-2:#353d4a;
+--text:#eceef2;--text-2:#a8b0bd;--text-3:#838c99;--accent:#b8f28a;--accent-ink:#0b0d10;
+--font:-apple-system,BlinkMacSystemFont,"Segoe UI","SF Pro Text",Roboto,"Helvetica Neue",Arial,sans-serif;
+--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--r:14px;
+--shadow:0 30px 60px -30px rgb(0 0 0/.7)}
+:root[data-theme="light"]{color-scheme:light;--bg:#f6f6f3;--s1:#fff;--s2:#fff;--s3:#ededE7;--border:#e0e0d9;--border-2:#cbcbc3;
+--text:#121418;--text-2:#464d58;--text-3:#5d6470;--accent:#2f7414;--accent-ink:#fff;--shadow:0 24px 48px -28px rgb(20 24 30/.28)}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:1.0625rem/1.6 var(--font)}
+a{color:var(--accent);text-underline-offset:.18em}a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+code,pre{font-family:var(--mono);font-size:.9em}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:16px;z-index:9;background:var(--s2);padding:.5rem 1rem;border-radius:8px}
+.top{border-bottom:1px solid var(--border);background:var(--s1)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:650;letter-spacing:-.01em}
+.brand img{width:24px;height:24px;border-radius:6px}
+.tools{display:flex;align-items:center;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:.35rem .85rem;border:1px solid var(--border-2);border-radius:999px;
+color:var(--text-2);background:transparent;font:inherit;font-size:.875rem;text-decoration:none;cursor:pointer}
+.chip:hover{color:var(--text);border-color:var(--text-3)}
+.chip svg{width:16px;height:16px}
+.i-sun{display:none}:root[data-theme="light"] .i-sun{display:block}:root[data-theme="light"] .i-moon{display:none}
+.hero{padding:64px 0 56px;background:radial-gradient(900px 420px at 85% -10%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 70%)}
+.hero .wrap{display:grid;grid-template-columns:1fr 280px;gap:56px;align-items:center}
+.kicker{display:inline-block;color:var(--accent);font-size:.8125rem;font-weight:650;letter-spacing:.08em;text-transform:uppercase;margin:0 0 14px}
+h1{font-size:clamp(2.4rem,6vw,3.75rem);line-height:1.04;letter-spacing:-.03em;margin:0}
+.sub{font-size:clamp(1.25rem,2.6vw,1.6rem);color:var(--text-2);margin:.35rem 0 0;font-weight:450}
+.author{margin:18px 0 0;color:var(--text-2)}.author strong{color:var(--text);font-weight:600}
+.lead{max-width:60ch;color:var(--text-2);margin:22px 0 0}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:.65rem 1.25rem;border-radius:10px;font-weight:600;text-decoration:none;
+border:1px solid var(--border-2);color:var(--text);background:var(--s2)}
+.btn:hover{border-color:var(--accent)}.btn svg{width:18px;height:18px;flex:none}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.btn.primary:hover{filter:brightness(1.07)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin:22px 0 0;padding:0;list-style:none;color:var(--text-3);font-size:.875rem}
+.meta a{color:var(--text-2)}
+.cover{display:block;border-radius:6px;box-shadow:var(--shadow);overflow:hidden;border:1px solid var(--border);transform:rotate(1.5deg)}
+.cover img{display:block;width:100%;height:auto}
+.wave{display:block;width:100%;height:56px;margin:0;color:var(--accent);opacity:.55}
+section{padding:56px 0;border-top:1px solid var(--border)}
+h2{font-size:1.75rem;letter-spacing:-.02em;margin:0 0 6px}
+.note{color:var(--text-3);margin:0 0 26px;font-size:.9375rem}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:22px}
+.card h3{margin:0 0 6px;font-size:1.0625rem}.card p{margin:0;color:var(--text-2);font-size:.9375rem}
+.chapters{list-style:none;margin:0;padding:0;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;background:var(--s1)}
+.chapters li{display:grid;grid-template-columns:3rem 1fr auto;gap:12px;align-items:center;padding:12px 18px;border-top:1px solid var(--border)}
+.chapters li:first-child{border-top:0}
+.chapters .n{font-family:var(--mono);color:var(--text-3);font-size:.875rem}
+.chapters .t{font-weight:500}
+.links{display:flex;gap:8px}
+.links a{font-size:.8125rem;padding:.3rem .7rem;border:1px solid var(--border-2);border-radius:999px;color:var(--text-2);text-decoration:none;white-space:nowrap}
+.links a:hover{color:var(--text);border-color:var(--accent)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px}.two>*{min-width:0}
+pre{margin:14px 0 0;padding:16px 18px;background:var(--bg);border:1px solid var(--border);border-radius:10px;overflow-x:auto;line-height:1.55;color:var(--text)}
+.card p+p{margin-top:10px}
+.data{display:grid;gap:12px}
+.data .card code{color:var(--accent)}.data .card .ch{display:block;color:var(--text-3);font-size:.8125rem;margin:2px 0 6px}
+dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:8px 24px;margin:0}
+dl.facts dt{color:var(--text-3)}dl.facts dd{margin:0}
+.book{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:start}
+.book .card:last-child{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.score{font-size:2rem;font-weight:700;letter-spacing:-.02em;color:var(--accent)}
+footer{border-top:1px solid var(--border);background:var(--s1);padding:28px 0;color:var(--text-3);font-size:.875rem}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px}
+footer p{margin:0}footer a{color:var(--text-2)}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr;gap:36px}.cover{max-width:220px;transform:none}
+.cards,.two,.book{grid-template-columns:1fr}}
+@media (max-width:560px){.wrap{padding:0 16px}.hero{padding:40px 0}section{padding:40px 0}
+.chapters li{grid-template-columns:2rem 1fr;padding:12px 14px}.links{grid-column:2}.brand span{display:none}}
+@media (prefers-reduced-motion:no-preference){.btn,.chip,.links a{transition:border-color .15s,color .15s,filter .15s}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "Wavelets: From Formula to Code — Jupyter notebooks", "description": "Free Jupyter notebooks for the book Wavelets: From Formula to Code by Arkadiusz Liber: every program from the book and the exercises with solutions, one notebook per chapter. Run them in Google Colab or locally.", "url": "https://writingin.github.io/wavelets-from-formula-to-code-notebooks/", "inLanguage": "en", "codeRepository": "https://github.com/writingin/wavelets-from-formula-to-code-notebooks", "programmingLanguage": "Python", "runtimePlatform": "Jupyter", "license": "https://opensource.org/licenses/MIT", "version": "1.0.0", "author": {"@type": "Person", "name": "Arkadiusz Liber"}, "isBasedOn": {"@type": "Book", "name": "Wavelets: From Formula to Code", "isbn": "978-83-981200-1-2", "bookFormat": "https://schema.org/EBook", "author": {"@type": "Person", "name": "Arkadiusz Liber"}, "url": "https://writingin.com/en/books/wavelets-from-formula-to-code/", "publisher": {"@type": "Person", "name": "Arkadiusz Liber"}}}</script>
 </head>
 <body>
-
-    <header>
-        <div class="container">
-            <span class="badge">Official Companion Repository</span>
-            <h1>Wavelets</h1>
-            <div class="subtitle">From Formula to Code</div>
-            <div class="author">by Arkadiusz Liber</div>
-            <p class="tagline">Wavelet analysis: theory, computation, and programs in Python</p>
-
-            <!-- Czyste, matematyczne SVG falki Morleta -->
-            <svg class="wave-graphic" viewBox="0 0 500 120" fill="none" xmlns="http://w3.org">
-                <line x1="0" y1="60" x2="500" y2="60" stroke="#1e293b" stroke-width="1" stroke-dasharray="4 4"/>
-                <path d="M 0 60 L 80 60 L 100 59.8 L 115 60.5 L 130 58.2 L 145 64.1 L 160 51.5 L 175 75.8 L 190 36.2 L 205 93.4 L 220 18.2 L 235 104.5 L 250 12.0 L 265 104.5 L 280 18.2 L 295 93.4 L 310 36.2 L 325 75.8 L 340 51.5 L 355 64.1 L 370 58.2 L 385 60.5 L 400 59.8 L 420 60 L 500 60" 
-                      stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-
-            <div class="cta-group">
-                <a href="https://github.com" class="btn btn-primary" id="repo-link">
-                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-                    Explore Source Code
-                </a>
-                <!-- W miejsce # wstaw link do strony sprzedaży książki -->
-                <a href="#" class="btn btn-secondary">Get the Book</a>
-            </div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="https://writingin.com/en/"><img src="favicon-32.png" alt="" width="24" height="24"><span>WritingIn</span></a>
+    <div class="tools">
+      <a class="chip" href="https://github.com/writingin/wavelets-from-formula-to-code-notebooks"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg><span>GitHub</span></a>
+      <button class="chip" id="theme" type="button" aria-label="Switch theme"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <p class="kicker">Official Companion Repository</p>
+        <h1>Wavelets</h1>
+        <p class="sub">From formula to code</p>
+        <p class="author">by <strong>Arkadiusz Liber</strong></p>
+        <p class="lead">Jupyter notebooks for the book <cite>Wavelets: From Formula to Code</cite>. There is one notebook per chapter, with every program from the chapter text and the exercises with solutions. The notebooks are saved with their outputs, so you can read them on GitHub without running anything.</p>
+        <div class="cta">
+          <a class="btn primary" href="https://writingin.com/en/books/wavelets-from-formula-to-code/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Get the e-book</a>
+          <a class="btn" href="https://github.com/writingin/wavelets-from-formula-to-code-notebooks"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>Repository on GitHub</a>
+          <a class="btn" href="https://colab.research.google.com/github/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-01.ipynb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg>Open chapter 1 in Colab</a>
         </div>
-    </header>
+        <ul class="meta">
+          <li>First edition, 2026</li><li>EPUB 3</li><li>ISBN 978-83-981200-1-2</li>
+          <li><a href="https://writingin.com/en/books/wavelets-from-formula-to-code/#recenzja">WritingIn review: 9.5/10</a></li>
+        </ul>
+      </div>
+      <a class="cover" href="https://writingin.com/en/books/wavelets-from-formula-to-code/"><img src="assets/cover.jpg" alt="Cover of the book Wavelets: From Formula to Code" width="560" height="896"></a>
+    </div>
+  </div>
+  <svg class="wave" viewBox="0 0 600 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 28.00 L2 28.00 L4 28.00 L6 28.00 L8 28.00 L10 28.00 L12 28.00 L14 28.00 L16 28.00 L18 28.00 L20 28.00 L22 28.00 L24 28.00 L26 28.00 L28 28.00 L30 28.00 L32 28.00 L34 28.00 L36 28.00 L38 28.00 L40 28.00 L42 28.00 L44 28.00 L46 28.00 L48 28.00 L50 28.00 L52 28.00 L54 28.00 L56 28.00 L58 28.00 L60 28.00 L62 28.00 L64 28.00 L66 28.00 L68 28.00 L70 28.00 L72 28.00 L74 28.00 L76 28.00 L78 28.00 L80 28.00 L82 28.00 L84 28.00 L86 28.00 L88 28.00 L90 28.00 L92 28.00 L94 28.00 L96 28.00 L98 28.00 L100 28.00 L102 28.00 L104 28.00 L106 28.00 L108 28.00 L110 28.00 L112 28.00 L114 28.00 L116 28.00 L118 28.00 L120 28.00 L122 28.00 L124 28.00 L126 28.00 L128 28.00 L130 28.00 L132 28.00 L134 28.00 L136 28.00 L138 28.00 L140 28.00 L142 28.00 L144 28.00 L146 28.00 L148 28.00 L150 27.99 L152 27.99 L154 27.99 L156 27.98 L158 27.98 L160 27.98 L162 27.97 L164 27.98 L166 27.98 L168 27.99 L170 28.01 L172 28.03 L174 28.06 L176 28.10 L178 28.13 L180 28.16 L182 28.19 L184 28.21 L186 28.20 L188 28.18 L190 28.12 L192 28.03 L194 27.91 L196 27.75 L198 27.57 L200 27.38 L202 27.18 L204 27.02 L206 26.90 L208 26.85 L210 26.91 L212 27.09 L214 27.42 L216 27.88 L218 28.48 L220 29.18 L222 29.95 L224 30.73 L226 31.43 L228 31.98 L230 32.30 L232 32.30 L234 31.92 L236 31.12 L238 29.90 L240 28.28 L242 26.35 L244 24.22 L246 22.05 L248 20.02 L250 18.34 L252 17.20 L254 16.77 L256 17.19 L258 18.53 L260 20.78 L262 23.87 L264 27.63 L266 31.80 L268 36.10 L270 40.17 L272 43.67 L274 46.25 L276 47.66 L278 47.68 L280 46.24 L282 43.35 L284 39.19 L286 34.01 L288 28.19 L290 22.15 L292 16.37 L294 11.31 L296 7.36 L298 4.86 L300 4.00 L302 4.86 L304 7.36 L306 11.31 L308 16.37 L310 22.15 L312 28.19 L314 34.01 L316 39.19 L318 43.35 L320 46.24 L322 47.68 L324 47.66 L326 46.25 L328 43.67 L330 40.17 L332 36.10 L334 31.80 L336 27.63 L338 23.87 L340 20.78 L342 18.53 L344 17.19 L346 16.77 L348 17.20 L350 18.34 L352 20.02 L354 22.05 L356 24.22 L358 26.35 L360 28.28 L362 29.90 L364 31.12 L366 31.92 L368 32.30 L370 32.30 L372 31.98 L374 31.43 L376 30.73 L378 29.95 L380 29.18 L382 28.48 L384 27.88 L386 27.42 L388 27.09 L390 26.91 L392 26.85 L394 26.90 L396 27.02 L398 27.18 L400 27.38 L402 27.57 L404 27.75 L406 27.91 L408 28.03 L410 28.12 L412 28.18 L414 28.20 L416 28.21 L418 28.19 L420 28.16 L422 28.13 L424 28.10 L426 28.06 L428 28.03 L430 28.01 L432 27.99 L434 27.98 L436 27.98 L438 27.97 L440 27.98 L442 27.98 L444 27.98 L446 27.99 L448 27.99 L450 27.99 L452 28.00 L454 28.00 L456 28.00 L458 28.00 L460 28.00 L462 28.00 L464 28.00 L466 28.00 L468 28.00 L470 28.00 L472 28.00 L474 28.00 L476 28.00 L478 28.00 L480 28.00 L482 28.00 L484 28.00 L486 28.00 L488 28.00 L490 28.00 L492 28.00 L494 28.00 L496 28.00 L498 28.00 L500 28.00 L502 28.00 L504 28.00 L506 28.00 L508 28.00 L510 28.00 L512 28.00 L514 28.00 L516 28.00 L518 28.00 L520 28.00 L522 28.00 L524 28.00 L526 28.00 L528 28.00 L530 28.00 L532 28.00 L534 28.00 L536 28.00 L538 28.00 L540 28.00 L542 28.00 L544 28.00 L546 28.00 L548 28.00 L550 28.00 L552 28.00 L554 28.00 L556 28.00 L558 28.00 L560 28.00 L562 28.00 L564 28.00 L566 28.00 L568 28.00 L570 28.00 L572 28.00 L574 28.00 L576 28.00 L578 28.00 L580 28.00 L582 28.00 L584 28.00 L586 28.00 L588 28.00 L590 28.00 L592 28.00 L594 28.00 L596 28.00 L598 28.00 L600 28.00" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
 
-    <main class="container">
-        <div class="grid">
-            <div class="card">
-                <h3>Mathematical Theory</h3>
-                <p>Clear derivations bridging continuous and discrete wavelet transforms, multiresolution analysis, and filter banks without unnecessary abstraction.</p>
-            </div>
-            <div class="card">
-                <h3>Numerical Computation</h3>
-                <p>Step-by-step algorithms for fast wavelet transforms, boundary handling, and signal denoising ready for real-world engineering problems.</p>
-            </div>
-            <div class="card">
-                <h3>Python Implementations</h3>
-                <p>All source code from the book is openly available in this repository. Run, modify, and experiment with clean, reproducible Python scripts.</p>
-            </div>
+  <section aria-labelledby="inside-h">
+    <div class="wrap">
+      <h2 id="inside-h">What is in the notebooks</h2>
+      <div class="cards">
+        <div class="card"><h3>Programs from the book</h3><p>All the programs from the chapter text, in the same order and with the same numbers as in the book.</p></div>
+        <div class="card"><h3>Exercises with solutions</h3><p>The exercises together with their solutions and the helper functions the solutions use.</p></div>
+        <div class="card"><h3>Ready to read</h3><p>Saved with outputs: plots and results are visible on GitHub before you run a single cell.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="ch-h">
+    <div class="wrap">
+      <h2 id="ch-h">Chapters</h2>
+      <p class="note">15 notebooks · open on GitHub to read, in Colab to run</p>
+      <ol class="chapters">
+        <li><span class="n">01</span><span class="t">Introduction</span><span class="links"><a href="https://github.com/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-01.ipynb" aria-label="Chapter 1: Introduction – GitHub">GitHub</a><a href="https://colab.research.google.com/github/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-01.ipynb" aria-label="Chapter 1: Introduction – Colab">Colab</a></span></li>
+        <li><span class="n">02</span><span class="t">Signals and wavelets as vectors</span><span class="links"><a href="https://github.com/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-02.ipynb" aria-label="Chapter 2: Signals and wavelets as vectors – GitHub">GitHub</a><a href="https://colab.research.google.com/github/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-02.ipynb" aria-label="Chapter 2: Signals and wavelets as vectors – Colab">Colab</a></span></li>
+        <li><span class="n">03</span><span class="t">Hilbert spaces, projections, and approximations</span><span class="links"><a href="https://github.com/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-03.ipynb" aria-label="Chapter 3: Hilbert spaces, projections, and approximations – GitHub">GitHub</a><a href="https://colab.research.google.com/github/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-03.ipynb" aria-label="Chapter 3: Hilbert spaces, projections, and approximations – Colab">Colab</a></span></li>
+        <li><span class="n">04</span><span class="t">Spectral analysis</span><span class="links"><a href="https://github.com/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-04.ipynb" aria-label="Chapter 4: Spectral analysis – GitHub">GitHub</a><a href="https://colab.research.google.com/github/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-04.ipynb" aria-label="Chapter 4: Spectral analysis – Colab">Colab</a></span></li>
+        <li><span class="n">05</span><span class="t">Spectral analysis with wavelet expansions</span><span class="links"><a href="https://github.com/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-05.ipynb" aria-label="Chapter 5: Spectral analysis with wavelet expansions – GitHub">GitHub</a><a href="https://colab.research.google.com/github/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-05.ipynb" aria-label="Chapter 5: Spectral analysis with wavelet expansions – Colab">Colab</a></span></li>
+        <li><span class="n">06</span><span class="t">Wavelet analysis as a filtering process</span><span class="links"><a href="https://github.com/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-06.ipynb" aria-label="Chapter 6: Wavelet analysis as a filtering process – GitHub">GitHub</a><a href="https://colab.research.google.com/github/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-06.ipynb" aria-label="Chapter 6: Wavelet analysis as a filtering process – Colab">Colab</a></span></li>
+        <li><span class="n">07</span><span class="t">The basics of wavelet analysis</span><span class="links"><a href="https://github.com/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-07.ipynb" aria-label="Chapter 7: The basics of wavelet analysis – GitHub">GitHub</a><a href="https://colab.research.google.com/github/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-07.ipynb" aria-label="Chapter 7: The basics of wavelet analysis – Colab">Colab</a></span></li>
+        <li><span class="n">08</span><span class="t">Multiresolution wavelet analysis</span><span class="links"><a href="https://github.com/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-08.ipynb" aria-label="Chapter 8: Multiresolution wavelet analysis – GitHub">GitHub</a><a href="https://colab.research.google.com/github/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-08.ipynb" aria-label="Chapter 8: Multiresolution wavelet analysis – Colab">Colab</a></span></li>
+        <li><span class="n">09</span><span class="t">Wavelets</span><span class="links"><a href="https://github.com/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-09.ipynb" aria-label="Chapter 9: Wavelets – GitHub">GitHub</a><a href="https://colab.research.google.com/github/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-09.ipynb" aria-label="Chapter 9: Wavelets – Colab">Colab</a></span></li>
+        <li><span class="n">10</span><span class="t">Two-dimensional approximation and transforms</span><span class="links"><a href="https://github.com/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-10.ipynb" aria-label="Chapter 10: Two-dimensional approximation and transforms – GitHub">GitHub</a><a href="https://colab.research.google.com/github/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-10.ipynb" aria-label="Chapter 10: Two-dimensional approximation and transforms – Colab">Colab</a></span></li>
+        <li><span class="n">11</span><span class="t">Choosing and combining wavelets in practice</span><span class="links"><a href="https://github.com/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-11.ipynb" aria-label="Chapter 11: Choosing and combining wavelets in practice – GitHub">GitHub</a><a href="https://colab.research.google.com/github/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-11.ipynb" aria-label="Chapter 11: Choosing and combining wavelets in practice – Colab">Colab</a></span></li>
+        <li><span class="n">12</span><span class="t">Preparing data for spectral analysis</span><span class="links"><a href="https://github.com/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-12.ipynb" aria-label="Chapter 12: Preparing data for spectral analysis – GitHub">GitHub</a><a href="https://colab.research.google.com/github/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-12.ipynb" aria-label="Chapter 12: Preparing data for spectral analysis – Colab">Colab</a></span></li>
+        <li><span class="n">13</span><span class="t">A sharper time–frequency picture</span><span class="links"><a href="https://github.com/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-13.ipynb" aria-label="Chapter 13: A sharper time–frequency picture – GitHub">GitHub</a><a href="https://colab.research.google.com/github/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-13.ipynb" aria-label="Chapter 13: A sharper time–frequency picture – Colab">Colab</a></span></li>
+        <li><span class="n">14</span><span class="t">Wavelets on graphs, on the sphere, and in any direction</span><span class="links"><a href="https://github.com/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-14.ipynb" aria-label="Chapter 14: Wavelets on graphs, on the sphere, and in any direction – GitHub">GitHub</a><a href="https://colab.research.google.com/github/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-14.ipynb" aria-label="Chapter 14: Wavelets on graphs, on the sphere, and in any direction – Colab">Colab</a></span></li>
+        <li><span class="n">15</span><span class="t">Wavelets, neural networks, and language models (LLMs)</span><span class="links"><a href="https://github.com/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-15.ipynb" aria-label="Chapter 15: Wavelets, neural networks, and language models (LLMs) – GitHub">GitHub</a><a href="https://colab.research.google.com/github/writingin/wavelets-from-formula-to-code-notebooks/blob/main/chapter-15.ipynb" aria-label="Chapter 15: Wavelets, neural networks, and language models (LLMs) – Colab">Colab</a></span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="run-h">
+    <div class="wrap">
+      <h2 id="run-h">Running the notebooks</h2>
+      <p class="note">The examples use only NumPy, SciPy, SymPy, Matplotlib, and PyWavelets.</p>
+      <div class="two">
+        <div class="card"><h3>Google Colab</h3><p>Click <em>Colab</em> next to a chapter and run the cells in order (<em>Run all</em>). The first cell installs PyWavelets, and the data files are downloaded from the repository when they are needed.</p></div>
+        <div class="card"><h3>Locally</h3><p>You need Python 3 (the notebooks were checked with version 3.13). Run the notebooks from the root folder of the repository, because the data are read from the relative path <code>data/</code>.</p>
+<pre><code>git clone https://github.com/writingin/wavelets-from-formula-to-code-notebooks.git
+cd wavelets-from-formula-to-code-notebooks
+pip install -r requirements.txt
+jupyter lab</code></pre></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="data-h">
+    <div class="wrap two">
+      <div>
+        <h2 id="data-h">Data</h2>
+        <div class="data">
+        <div class="card"><code>data/sdo-20240115.npz</code><span class="ch">Chapters 10, 11, 14, 15</span><p>Cutouts from images of the Sun taken by the Solar Dynamics Observatory (AIA and HMI instruments) on January 15, 2024. Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams.</p></div>
+        <div class="card"><code>data/darwin.txt</code><span class="ch">Chapter 15</span><p>An excerpt from Charles Darwin, <cite>On the Origin of Species</cite> (1859), Introduction and Chapters I–IV; public domain; transcript of the Smithsonian Libraries copy, Internet Archive.</p></div>
         </div>
-
-        <div class="code-section" id="preview">
-            <div class="code-header">
-                <span>example_dwt.py</span>
-                <span>Python 3</span>
-            </div>
-            <pre><code><span class="kw">import</span> numpy <span class="kw">as</span> np
-
-<span class="kw">def</span> <span class="fn">haar_step</span>(signal):
-    <span class="str">"""Single-level 1D Discrete Haar Wavelet Transform."""</span>
-    n = <span class="fn">len</span>(signal)
-    approx = (signal[0:n:2] + signal[1:n:2]) / np.sqrt(2)
-    detail = (signal[0:n:2] - signal[1:n:2]) / np.sqrt(2)
-    <span class="kw">return</span> approx, detail
-
-<span class="cm"># Source code for all chapters is hosted in this GitHub repository</span>
-x = np.array([4.0, 6.0, 10.0, 12.0, 8.0, 6.0, 5.0, 5.0])
-cA, cD = <span class="fn">haar_step</span>(x)
-<span class="fn">print</span>(<span class="str">"Approximation:"</span>, cA)</code></pre>
+      </div>
+      <div>
+        <h2>License</h2>
+        <div class="data">
+        <div class="card"><h3>Code</h3><p>The code cells of the notebooks are released under the <a href="https://github.com/writingin/wavelets-from-formula-to-code-notebooks/blob/main/LICENSE">MIT License</a>. You may use the code in your own projects, including commercial ones, if you keep the copyright notice.</p></div>
+        <div class="card"><h3>Text</h3><p>Text cells, the wording of the exercises, the README, and this page are excerpts from the book or written for it. All rights reserved. Details: <a href="https://github.com/writingin/wavelets-from-formula-to-code-notebooks/blob/main/NOTICE.md">NOTICE.md</a>.</p></div>
         </div>
-    </main>
+      </div>
+    </div>
+  </section>
 
-    <footer>
-        <p>&copy; 2026 Arkadiusz Liber — <em>Wavelets: From Formula to Code</em>. Source code available under open repository license.</p>
-    </footer>
-
-    <script>
-        const host = window.location.hostname;
+  <section aria-labelledby="book-h">
+    <div class="wrap">
+      <h2 id="book-h">About the book</h2>
+      <div class="book">
+        <div class="card"><dl class="facts">
+          <dt>Author</dt><dd>Arkadiusz Liber</dd>
+          <dt>Edition</dt><dd>First, 2026</dd>
+          <dt>Publisher</dt><dd>Arkadiusz Liber</dd>
+          <dt>Format</dt><dd>EPUB 3</dd>
+          <dt>ISBN</dt><dd>978-83-981200-1-2</dd>
+          <dt>Notebooks</dt><dd>Version 1.0.0, matches the first edition</dd>
+        </dl></div>
+        <div class="card">
+          <span class="score">9.5/10</span>
+          <a href="https://writingin.com/en/books/wavelets-from-formula-to-code/#recenzja">WritingIn review</a>
+          <a class="btn primary" href="https://writingin.com/en/books/wavelets-from-formula-to-code/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Get the e-book</a>
+          <a href="https://writingin.com/en/books/wavelets-from-formula-to-code/">Book page, table of contents, and stores</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <p>Copyright © 2026 WritingIn. All rights reserved. · <a href="https://writingin.com/en/">writingin.com</a></p>
+    <p>This page sets no cookies and loads nothing from other sites. It is hosted on GitHub Pages.</p>
+  </div>
+</footer>
+<script>document.getElementById('theme').addEventListener('click',function(){var r=document.documentElement,n=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=n;try{localStorage.setItem('wi-theme',n)}catch(e){}});</script>
+</body>
+</html>
