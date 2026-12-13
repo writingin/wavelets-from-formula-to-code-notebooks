@@ -2,6 +2,10 @@
 
 **Arkadiusz Liber**
 
+- Book page: <https://writingin.com/en/books/wavelets-from-formula-to-code/>
+- Source code guide: <https://writingin.com/en/books/wavelets-from-formula-to-code/code/>
+- Interactive experiments: <https://writingin.com/en/playground/wavelets/>
+
 Jupyter notebooks for the book *Wavelets: From Formula to Code* (2026, ISBN 978-83-981200-1-2). There is one notebook per chapter, and each contains:
 
 - all the programs from the chapter text, in the same order and with the same numbers as in the book,
